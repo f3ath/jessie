@@ -42,6 +42,12 @@
       "result": ["foo", "bar", "baz"]
     },
     {
+      "name": "strings are ordered by Unicode scalar value",
+      "selector": "$[?@ > '\\uE000']",
+      "document": ["😀"],
+      "result": ["😀"]
+    },
+    {
       "name": "props comparison",
       "selector": "$[?(@.foo < @.bar)]",
       "document": [{"foo": 1, "bar": 2}, {"foo": 42, "bar": 42}, {"foo": 1, "bro": 1}, {}],

@@ -33,9 +33,21 @@ bool _lt(Maybe a, Maybe b) => a
       b,
       (x, y) =>
           (x is num && y is num && x < y) ||
-          (x is String && y is String && x.compareTo(y) < 0),
+          (x is String && y is String && _stringRunesLessThan(x, y)),
     )
     .or(false);
+
+bool _stringRunesLessThan(String left, String right) {
+  final a = left.runes.iterator;
+  final b = right.runes.iterator;
+
+  while (a.moveNext()) {
+    if (!b.moveNext()) return false;
+    if (a.current != b.current) return a.current < b.current;
+  }
+
+  return b.moveNext();
+}
 
 /// True if [a] is not equal to [b].
 bool _ne(Maybe a, Maybe b) => !_eq(a, b);

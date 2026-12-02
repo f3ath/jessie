@@ -180,6 +180,11 @@
       "result": [42],
       "result_paths": ["$['b'][0]"],
       "result_pointers": ["/b/0"]
+    }, {
+      "name": "length counts a supplementary Unicode character once",
+      "selector": "$[?length(@) == 1]",
+      "document": ["😀"],
+      "result": ["😀"]
     }
   ]
 }
