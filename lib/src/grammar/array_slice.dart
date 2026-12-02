@@ -1,8 +1,9 @@
 import 'package:json_path/src/grammar/array_slice_selector.dart';
 import 'package:json_path/src/grammar/number.dart';
+import 'package:json_path/src/grammar/parser_ext.dart';
 import 'package:petitparser/petitparser.dart';
 
-final _colon = char(':').trim();
+final _colon = char(':').trimBlank();
 
 final _optionalInt = integer.optional();
 

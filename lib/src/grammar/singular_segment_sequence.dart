@@ -10,11 +10,11 @@ import 'package:petitparser/petitparser.dart';
 final _singularUnionElement = [
   arrayIndex,
   quotedString.map(childSelector),
-].toChoiceParser().trim();
+].toChoiceParser().trimBlank();
 
 final _singularUnion = _singularUnionElement.inBrackets();
 
-final _singularSegment = [dotName, _singularUnion].toChoiceParser().trim();
+final _singularSegment = [dotName, _singularUnion].toChoiceParser().trimBlank();
 
 final singularSegmentSequence = _singularSegment
     .star()

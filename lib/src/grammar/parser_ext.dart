@@ -1,3 +1,4 @@
+import 'package:json_path/src/grammar/strings.dart';
 import 'package:petitparser/petitparser.dart';
 
 extension ParserExt<R> on Parser<R> {
@@ -7,14 +8,18 @@ extension ParserExt<R> on Parser<R> {
   /// Makes a list of this elements separated by [separator] (a comma by default).
   Parser<List<R>> toList([Parser? separator]) => [
     map((v) => [v]),
-    skip(before: (separator ?? char(',')).trim()).star(),
+    skip(before: (separator ?? char(',')).trimBlank()).star(),
   ].toSequenceParser().map<List<R>>((v) => v.expand<R>((e) => e).toList());
 
+  /// Should be used instead of trim().
+  Parser<R> trimBlank() => trim(blank);
+
   /// Same in parenthesis.
-  Parser<R> inParens() => skip(before: char('('), after: char(')'));
+  Parser<R> inParens() => trimBlank().skip(before: char('('), after: char(')'));
 
   /// Same in brackets.
-  Parser<R> inBrackets() => skip(before: char('['), after: char(']'));
+  Parser<R> inBrackets() =>
+      trimBlank().skip(before: char('['), after: char(']'));
 
   Parser<T> tryMap<T>(T Function(R r) mapper) => TryMapParser(this, mapper);
 }

@@ -89,3 +89,8 @@ final quotedString = (_singleQuotedString | _doubleQuotedString).cast<String>();
 final memberNameShorthand = (_nameFirst & _nameChar.star())
     .flatten(message: 'a member name shorthand expected')
     .map(childSelector);
+
+/// Only 4 specific chars are considered whitespace
+/// https://www.rfc-editor.org/rfc/rfc9535.html#section-2.1.1
+/// Not using `whitespace()` as it's too wide (e.g. includes 0xA0).
+final blank = anyOf(' \t\n\r');

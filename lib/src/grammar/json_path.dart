@@ -29,21 +29,25 @@ class JsonPathGrammarDefinition
   final FunFactory _fun;
 
   @override
-  Parser<Expression<NodeList>> start() => _absPath().end();
-
-  Parser<Expression<NodeList>> _absPath() => _segmentSequence()
+  Parser<Expression<NodeList>> start() => _segmentBody()
+      .skip(before: blank.star())
+      .star()
+      .map(sequenceSelector)
       .skip(before: char(r'$'))
-      .map((expr) => Expression((node) => expr.call(node.root)));
+      .map((select) => Expression((node) => select(node.root)))
+      .end();
 
   Parser<Expression<NodeList>> _segmentSequence() =>
       _segment().star().map(sequenceSelector).map(Expression.new);
 
-  Parser<Selector> _segment() => [
+  Parser<Selector> _segment() => _segmentBody().trimBlank();
+
+  Parser<Selector> _segmentBody() => [
     dotName,
     wildcard.skip(before: char('.')),
     ref0(_union),
     ref0(_recursion),
-  ].toChoiceParser().trim();
+  ].toChoiceParser();
 
   Parser<Selector> _union() =>
       _unionElement().toList().inBrackets().map(unionSelector);
@@ -59,10 +63,10 @@ class JsonPathGrammarDefinition
     wildcard,
     quotedString.map(childSelector),
     _expressionFilter(),
-  ].toChoiceParser().trim();
+  ].toChoiceParser().trimBlank();
 
   Parser<Selector> _expressionFilter() =>
-      _logicalExpr().skip(before: string('?').trim()).map(filterSelector);
+      _logicalExpr().skip(before: string('?').trimBlank()).map(filterSelector);
 
   Parser<Expression<bool>> _logicalExpr() => _logicalOrSequence().map(
     (list) => list.reduce((a, b) => a.merge(b, (a, b) => a || b)),
@@ -111,7 +115,7 @@ class JsonPathGrammarDefinition
     ref0(_logicalFunExpr),
     ref0(_nodesFunExpr),
     ref0(_logicalExpr),
-  ].toChoiceParser().trim();
+  ].toChoiceParser().trimBlank();
 
   Parser<Expression<SingularNodeList>> _singularFilterPath() =>
       [ref0(_singularRelPath), ref0(_singularAbsPath)].toChoiceParser();
@@ -128,6 +132,10 @@ class JsonPathGrammarDefinition
 
   Parser<Expression<NodeList>> _filterPath() =>
       [ref0(_relPath), ref0(_absPath)].toChoiceParser();
+
+  Parser<Expression<NodeList>> _absPath() => _segmentSequence()
+      .skip(before: char(r'$'))
+      .map((expr) => Expression((node) => expr.call(node.root)));
 
   Parser<Expression<SingularNodeList>> _singularAbsPath() =>
       singularSegmentSequence
