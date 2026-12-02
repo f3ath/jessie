@@ -255,6 +255,10 @@
       "name": "absolute non-singular query, slice, less-or-equal",
       "selector": "$[?($[0:0]<=42)]",
       "invalid_selector": true
+    }, {
+      "name": "decimal literal with a leading zero is invalid",
+      "selector": "$[?@ == 01.5]",
+      "invalid_selector": true
     }
   ]
 }

@@ -9,7 +9,9 @@ final _integer = (char('0') | (char('-').optional() & _digit1 & digit().star()))
     .flatten(message: 'integer expected');
 
 final _float =
-    (char('-').optional() & digit().plus() & char('.') & digit().plus())
+    (((char('-').optional() & _integer) | char('0')) &
+            char('.') &
+            digit().plus())
         .flatten(message: 'floating point expected');
 
 final _exp =
