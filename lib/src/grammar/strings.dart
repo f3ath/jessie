@@ -38,9 +38,31 @@ final _doubleUnescaped = [
 
 final _hexDigit = anyOf('0123456789ABCDEFabcdef');
 
-final _unicodeSymbol = (string(r'\u') & _hexDigit.timesString(4)).map(
-  (value) => String.fromCharCode(int.parse(value.last, radix: 16)),
+final _unicodeEscape = _hexDigit
+    .timesString(4)
+    .skip(before: string(r'\u'))
+    .map((hex) => int.parse(hex, radix: 16));
+
+final _nonSurrogateEscape = _unicodeEscape
+    .where((unit) => unit < 0xD800 || unit > 0xDFFF)
+    .map(String.fromCharCode);
+
+final _highSurrogateEscape = _unicodeEscape.where(
+  (unit) => unit >= 0xD800 && unit <= 0xDBFF,
 );
+
+final _lowSurrogateEscape = _unicodeEscape.where(
+  (unit) => unit >= 0xDC00 && unit <= 0xDFFF,
+);
+
+final _surrogatePairEscape = (_highSurrogateEscape & _lowSurrogateEscape).map(
+  (units) => String.fromCharCodes(units.cast<int>()),
+);
+
+final _unicodeSymbol = <Parser<String>>[
+  _nonSurrogateEscape,
+  _surrogatePairEscape,
+].toChoiceParser();
 
 final _escapedDoubleQuote = (_escape & _doubleQuote).map((_) => '"');
 
