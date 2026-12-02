@@ -87,6 +87,16 @@
       "name": "nonbreaking space before a segment is invalid",
       "selector" : "$\u00a0.a",
       "invalid_selector": true
+    },
+    {
+      "name": "space inside a singular index segment is invalid",
+      "selector" : "$[?@[ 0 ] == 1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "space inside a singular name segment is invalid",
+      "selector" : "$[?@['a' ] == 1]",
+      "invalid_selector": true
     }
   ]
 }
