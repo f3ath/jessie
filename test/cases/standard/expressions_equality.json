@@ -259,6 +259,10 @@
       "name": "decimal literal with a leading zero is invalid",
       "selector": "$[?@ == 01.5]",
       "invalid_selector": true
+    }, {
+      "name": "decimal literal with two minus signs is invalid",
+      "selector": "$[?@ == --1.5]",
+      "invalid_selector": true
     }
   ]
 }
