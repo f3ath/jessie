@@ -100,6 +100,10 @@
       "selector": "$[\"A'B\"]",
       "document": {"A'B": 42},
       "result": [42]
+    }, {
+      "name": "unpaired high surrogate escape in a filter literal is invalid",
+      "selector": "$[?'\\uD800' == '\\uD800']",
+      "invalid_selector": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import 'package:json_path/src/grammar/parser_ext.dart';
 import 'package:maybe_just_nothing/maybe_just_nothing.dart';
 import 'package:petitparser/petitparser.dart';
 
@@ -32,9 +33,21 @@ bool _lt(Maybe a, Maybe b) => a
       b,
       (x, y) =>
           (x is num && y is num && x < y) ||
-          (x is String && y is String && x.compareTo(y) < 0),
+          (x is String && y is String && _stringRunesLessThan(x, y)),
     )
     .or(false);
+
+bool _stringRunesLessThan(String left, String right) {
+  final a = left.runes.iterator;
+  final b = right.runes.iterator;
+
+  while (a.moveNext()) {
+    if (!b.moveNext()) return false;
+    if (a.current != b.current) return a.current < b.current;
+  }
+
+  return b.moveNext();
+}
 
 /// True if [a] is not equal to [b].
 bool _ne(Maybe a, Maybe b) => !_eq(a, b);
@@ -51,4 +64,4 @@ const _operations = <String, bool Function(Maybe, Maybe)>{
 bool compare(String op, Maybe a, Maybe b) =>
     (_operations[op] ?? (throw StateError('Invalid operation "$op"')))(a, b);
 
-final cmpOperator = _operations.keys.map(string).toChoiceParser().trim();
+final cmpOperator = _operations.keys.map(string).toChoiceParser().trimBlank();

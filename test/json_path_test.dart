@@ -8,7 +8,20 @@ void main() {
       expect('${JsonPath(expr)}', equals(expr));
     });
   });
+  test('filter literals accept a raw supplementary character', () {
+    final path = JsonPath(r"$[?@ == '😀']");
+    expect(path.readValues(['😀']), ['😀']);
+  });
+
   group('Invalid expressions', () {
+    test('filter literals reject raw unpaired surrogates', () {
+      for (final unit in [0xD800, 0xDC00]) {
+        final surrogate = String.fromCharCode(unit);
+        expect(() => JsonPath("\$[?@ == '$surrogate']"), throwsFormatException);
+        expect(() => JsonPath('\$[?@ == "$surrogate"]'), throwsFormatException);
+      }
+    });
+
     for (final expr in [
       r"$(key,more)",
       r"$.",

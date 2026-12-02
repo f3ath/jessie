@@ -71,6 +71,32 @@
       "selector" : "$..[ ?\rlength(@) == 1 ]",
       "document" : [ {"a": "foo"}, {} ],
       "result": [ {"a": "foo"} ]
+    },
+    {
+      "name": "space before the closing parenthesis of a comparison",
+      "selector" : "$[?(1 == 1 )]",
+      "document" : [0],
+      "result": [0]
+    },
+    {
+      "name": "trailing space after the final segment is invalid",
+      "selector" : "$.a ",
+      "invalid_selector": true
+    },
+    {
+      "name": "nonbreaking space before a segment is invalid",
+      "selector" : "$\u00a0.a",
+      "invalid_selector": true
+    },
+    {
+      "name": "space inside a singular index segment is invalid",
+      "selector" : "$[?@[ 0 ] == 1]",
+      "invalid_selector": true
+    },
+    {
+      "name": "space inside a singular name segment is invalid",
+      "selector" : "$[?@['a' ] == 1]",
+      "invalid_selector": true
     }
   ]
 }

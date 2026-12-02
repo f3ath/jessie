@@ -7,14 +7,15 @@ import 'package:json_path/src/grammar/sequence_selector.dart';
 import 'package:json_path/src/grammar/strings.dart';
 import 'package:petitparser/petitparser.dart';
 
-final _singularUnionElement = [
+final _singularBracketSegment = [
   arrayIndex,
   quotedString.map(childSelector),
-].toChoiceParser().trim();
+].toChoiceParser().skip(before: char('['), after: char(']'));
 
-final _singularUnion = _singularUnionElement.inBrackets();
-
-final _singularSegment = [dotName, _singularUnion].toChoiceParser().trim();
+final _singularSegment = [
+  dotName,
+  _singularBracketSegment,
+].toChoiceParser().trimBlank();
 
 final singularSegmentSequence = _singularSegment
     .star()

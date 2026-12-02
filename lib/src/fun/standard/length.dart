@@ -11,7 +11,7 @@ class Length implements Fun1<Maybe<int>, Maybe> {
   @override
   Maybe<int> call(Maybe value) => value
       .type<String>()
-      .map((it) => it.length)
+      .map((it) => it.runes.length)
       .fallback(() => value.type<List>().map((it) => it.length))
       .fallback(() => value.type<Map>().map((it) => it.length));
 }
