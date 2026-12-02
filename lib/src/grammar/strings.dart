@@ -31,8 +31,10 @@ final _unicodeEscape = _hexDigit
     .skip(before: string(r'\u'))
     .map((hex) => int.parse(hex, radix: 16));
 
+bool _isNonSurrogate(int unit) => unit < 0xD800 || unit > 0xDFFF;
+
 final _nonSurrogateEscape = _unicodeEscape
-    .where((unit) => unit < 0xD800 || unit > 0xDFFF)
+    .where(_isNonSurrogate)
     .map(String.fromCharCode);
 
 final _highSurrogateEscape = _unicodeEscape.where(
@@ -54,12 +56,13 @@ final _unicodeSymbol = <Parser<String>>[
 
 Parser<String> _quotedString(String delimiter) {
   final quote = char(delimiter);
-  final unescaped = any().where(
-    (character) =>
-        character.codeUnitAt(0) >= 0x20 &&
+  final unescaped = any(unicode: true).where((character) {
+    final unit = character.codeUnitAt(0);
+    return unit >= 0x20 &&
+        (character.length == 2 || _isNonSurrogate(unit)) &&
         character != delimiter &&
-        character != r'\',
-  );
+        character != r'\';
+  });
   final escapedQuote = quote.skip(before: char(r'\'));
 
   return [
